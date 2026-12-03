@@ -29,6 +29,14 @@ public class Registration {
 			return false;
 		}
 
-		return this.student.getId() == other.student.getId() && this.course.getId() == other.course.getId();
+		return sameStudentAs(other) && sameCourseAs(other);
+	}
+
+	private boolean sameStudentAs(Registration other) {
+		return this.student.getId() == other.student.getId();
+	}
+
+	private boolean sameCourseAs(Registration other) {
+		return this.course.getId() == other.course.getId();
 	}
 }
