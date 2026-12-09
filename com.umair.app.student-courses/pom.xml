@@ -90,10 +90,10 @@
 					<version>${pitest.version}</version>
 					<configuration>
 						<targetClasses>
-							<param>com.umair.app.student-courses.model.*</param>
+							<param>com.umair.app.student_courses.model.*</param>
 						</targetClasses>
 						<targetTests>
-							<param>com.umair.app.student-courses.model.*</param>
+							<param>com.umair.app.student_courses.model.*</param>
 						</targetTests>
 						<mutators>
 							<mutator>DEFAULTS</mutator>
