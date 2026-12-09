@@ -18,6 +18,7 @@
 		<jacoco.version>0.8.12</jacoco.version>
 		<coveralls.version>4.5.0-M6</coveralls.version>
 		<surefire-report.version>3.5.3</surefire-report.version>
+		<pitest.version>1.5.2</pitest.version>
 	</properties>
 
 	<dependencies>
@@ -83,6 +84,23 @@
 					<artifactId>maven-surefire-report-plugin</artifactId>
 					<version>${surefire-report.version}</version>
 				</plugin>
+				<plugin>
+					<groupId>org.pitest</groupId>
+					<artifactId>pitest-maven</artifactId>
+					<version>${pitest.version}</version>
+					<configuration>
+						<targetClasses>
+							<param>com.umair.app.student_courses.model.*</param>
+						</targetClasses>
+						<targetTests>
+							<param>com.umair.app.student_courses.model.*</param>
+						</targetTests>
+						<mutators>
+							<mutator>DEFAULTS</mutator>
+						</mutators>
+						<mutationThreshold>80</mutationThreshold>
+					</configuration>
+				</plugin>
 			</plugins>
 		</pluginManagement>
 	</build>
@@ -106,6 +124,25 @@
 			</build>
 		</profile>
 		<profile>
+			<id>mutation-testing</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.pitest</groupId>
+						<artifactId>pitest-maven</artifactId>
+						<executions>
+							<execution>
+								<goals>
+									<goal>mutationCoverage</goal>
+								</goals>
+								<phase>verify</phase>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+    <profile>
 			<id>coveralls</id>
 			<build>
 				<plugins>
