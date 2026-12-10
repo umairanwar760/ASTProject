@@ -19,6 +19,8 @@
 		<coveralls.version>4.5.0-M6</coveralls.version>
 		<surefire-report.version>3.5.3</surefire-report.version>
 		<pitest.version>1.5.2</pitest.version>
+		<sonar.coverage.exclusions>
+		</sonar.coverage.exclusions>
 	</properties>
 
 	<dependencies>
