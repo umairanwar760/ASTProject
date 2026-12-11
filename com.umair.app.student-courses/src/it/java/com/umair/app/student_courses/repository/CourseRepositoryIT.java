@@ -1,6 +1,7 @@
 package com.umair.app.student_courses.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -55,7 +56,8 @@ public class CourseRepositoryIT {
 		Course course = new Course(COURSE_ID, COURSE_NAME);
 		courseRepository.save(course);
 
-		assertThat(retrieveAllCourses()).containsExactly(course);
+		assertThat(retrieveAllCourses()).extracting(Course::getId, Course::getName)
+				.containsExactly(tuple(COURSE_ID, COURSE_NAME));
 	}
 
 	private List<Course> retrieveAllCourses() {
