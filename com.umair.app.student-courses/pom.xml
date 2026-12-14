@@ -127,9 +127,12 @@
 					<configuration>
 						<targetClasses>
 							<param>com.umair.app.student_courses.model.*</param>
+							<param>com.umair.app.student_courses.controller.*</param>
+
 						</targetClasses>
 						<targetTests>
 							<param>com.umair.app.student_courses.model.*</param>
+							<param>com.umair.app.student_courses.controller.*</param>
 						</targetTests>
 						<mutators>
 							<mutator>DEFAULTS</mutator>
