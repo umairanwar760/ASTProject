@@ -8,12 +8,6 @@ import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import org.bson.Document;
-
-import com.umair.app.student_courses.model.Course;
-import com.umair.app.student_courses.model.Registration;
-import com.umair.app.student_courses.model.Student;
-import com.umair.app.student_courses.repository.mongo.MongoRegistrationRepository;
-
 import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -25,6 +19,10 @@ import com.mongodb.ServerAddress;
 import com.mongodb.client.ClientSession;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+import com.umair.app.student_courses.model.Course;
+import com.umair.app.student_courses.model.Registration;
+import com.umair.app.student_courses.model.Student;
+import com.umair.app.student_courses.repository.mongo.MongoRegistrationRepository;
 
 public class RegistrationRepositoryIT {
 

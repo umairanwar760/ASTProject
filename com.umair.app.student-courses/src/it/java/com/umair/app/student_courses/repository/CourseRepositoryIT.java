@@ -20,7 +20,6 @@ import com.mongodb.client.ClientSession;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.umair.app.student_courses.model.Course;
-import com.umair.app.student_courses.model.Student;
 import com.umair.app.student_courses.repository.mongo.MongoCourseRepository;
 
 public class CourseRepositoryIT {
