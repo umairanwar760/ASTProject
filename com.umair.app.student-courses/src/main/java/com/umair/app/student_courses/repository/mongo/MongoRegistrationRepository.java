@@ -18,10 +18,6 @@ public class MongoRegistrationRepository implements RegistrationRepository {
 	private MongoCollection<Document> registrationCollection;
 	private ClientSession session;
 
-	public MongoRegistrationRepository(MongoClient mongoClient, String dbName, String collectionName) {
-		registrationCollection = mongoClient.getDatabase(dbName).getCollection(collectionName);
-	}
-
 	public MongoRegistrationRepository(MongoClient mongoClient, String dbName, String collectionName,
 			ClientSession session) {
 		registrationCollection = mongoClient.getDatabase(dbName).getCollection(collectionName);
@@ -31,9 +27,7 @@ public class MongoRegistrationRepository implements RegistrationRepository {
 	@Override
 	public boolean exists(String studentId, String courseId) {
 		Document registration = new Document("studentId", studentId).append("courseId", courseId);
-		return session == null ? registrationCollection.find(registration).first() != null
-				: registrationCollection.find(session, registration).first() != null;
-
+		return registrationCollection.find(session, registration).first() != null;
 	}
 
 	@Override
@@ -42,31 +36,19 @@ public class MongoRegistrationRepository implements RegistrationRepository {
 				.append("studentName", registration.getStudent().getName())
 				.append("courseId", registration.getCourse().getId())
 				.append("courseName", registration.getCourse().getName());
-		if (session == null) {
-			registrationCollection.insertOne(registrationDocument);
-		} else {
-			registrationCollection.insertOne(session, registrationDocument);
-		}
-
+		
+		registrationCollection.insertOne(session, registrationDocument);
 	}
 
 	@Override
 	public List<Registration> findByStudentId(String studentId) {
 		Document filter = new Document("studentId", studentId);
-		List<Registration> registrations;
-		if (session == null) {
-			registrations = StreamSupport.stream(registrationCollection.find(filter).spliterator(), false)
-					.map(document -> new Registration(
-							new Student("" + document.get("studentId"), "" + document.get("studentName")),
-							new Course("" + document.get("courseId"), "" + document.get("courseName"))))
-					.collect(Collectors.toList());
-		} else {
-			registrations = StreamSupport.stream(registrationCollection.find(session, filter).spliterator(), false)
-					.map(document -> new Registration(
-							new Student("" + document.get("studentId"), "" + document.get("studentName")),
-							new Course("" + document.get("courseId"), "" + document.get("courseName"))))
-					.collect(Collectors.toList());
-		}
+		List<Registration> registrations = StreamSupport
+				.stream(registrationCollection.find(session, filter).spliterator(), false)
+				.map(document -> new Registration(
+						new Student("" + document.get("studentId"), "" + document.get("studentName")),
+						new Course("" + document.get("courseId"), "" + document.get("courseName"))))
+				.collect(Collectors.toList());
 		return registrations;
 	}
 

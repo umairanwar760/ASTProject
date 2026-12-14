@@ -22,6 +22,7 @@ import org.testcontainers.containers.MongoDBContainer;
 
 import com.mongodb.MongoClient;
 import com.mongodb.ServerAddress;
+import com.mongodb.client.ClientSession;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 
@@ -44,11 +45,13 @@ public class RegistrationRepositoryIT {
 	private MongoClient mongoClient;
 	private MongoRegistrationRepository registrationRepository;
 	private MongoCollection<Document> registrationCollection;
+	private ClientSession session;
 
 	@Before
 	public void setUp() {
 		mongoClient = new MongoClient(new ServerAddress(mongo.getHost(), mongo.getFirstMappedPort()));
-		registrationRepository = new MongoRegistrationRepository(mongoClient, DATABASE_NAME, COLLECTION_NAME);
+		session = mongoClient.startSession();
+		registrationRepository = new MongoRegistrationRepository(mongoClient, DATABASE_NAME, COLLECTION_NAME, session);
 		MongoDatabase database = mongoClient.getDatabase(DATABASE_NAME);
 		database.drop();
 		registrationCollection = database.getCollection(COLLECTION_NAME);
@@ -56,99 +59,138 @@ public class RegistrationRepositoryIT {
 
 	@After
 	public void tearDown() {
-		mongoClient.close();
+		if (mongoClient != null) {
+			mongoClient.close();
+		}
+		if (session != null) {
+			session.close();
+		}
+	}
+	
+	@Test
+	public void testSaveRegistrationIsRolledBack() {
+		session.startTransaction();
+		try {
+			registrationRepository.save(new Registration(new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME)));
+
+			assertThat(retrieveAllRegistrations()).isNotEmpty();
+
+			session.abortTransaction();
+		} finally {
+			if (session.hasActiveTransaction()) {
+				session.abortTransaction();
+			}
+		}
+		assertThat(registrationCollection.find(new Document("studentId", STUDENT_ID).append("courseId", COURSE_ID)).first()).isNull();
 	}
 
 	@Test
+	public void testCommittedCourseIsPersisted() {
+		
+		session.startTransaction();
+		try {
+			registrationRepository.save(new Registration(new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME)));
+			session.commitTransaction();
+		} finally {
+			if (session.hasActiveTransaction()) {
+				session.abortTransaction();
+			}
+		}
+		Document saved = registrationCollection.find(new Document("studentId", STUDENT_ID).append("courseId", COURSE_ID)).first();
+
+		assertThat(saved).isNotNull();
+
+	}
+	@Test
 	public void testExistsReturnsFalseWhenNoneExist() {
-		boolean exists = registrationRepository.exists("s1", "c1");
+		boolean exists = registrationRepository.exists(STUDENT_ID, COURSE_ID);
 
 		assertThat(exists).isFalse();
 	}
 
 	@Test
 	public void testExistsReturnsFalseWhenAnotherRegitrationExist() {
-		InsertInDB(new Registration(new Student("s1", "Alice"), new Course("c1", "Mathematics")));
+		InsertInDB(new Registration(new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME)));
 
-		assertThat(registrationRepository.exists("s2", "c2")).isFalse();
+		assertThat(registrationRepository.exists(STUDENT_ID_2, COURSE_ID_2)).isFalse();
 	}
 
 	@Test
 	public void testExistsReturnsTrueWhenRegistrationExists() {
-		InsertInDB(new Registration(new Student("s1", "Alice"), new Course("c1", "Mathematics")));
+		InsertInDB(new Registration(new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME)));
 
-		assertThat(registrationRepository.exists("s1", "c1")).isTrue();
+		assertThat(registrationRepository.exists(STUDENT_ID, COURSE_ID)).isTrue();
 	}
 
 	@Test
 	public void testExistsReturnsFalseWhenSameStudentButDifferentCourse() {
-		InsertInDB(new Registration(new Student("s1", "Alice"), new Course("c1", "Mathematics")));
+		InsertInDB(new Registration(new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME)));
 
-		assertThat(registrationRepository.exists("s1", "c2")).isFalse();
+		assertThat(registrationRepository.exists(STUDENT_ID, COURSE_ID_2)).isFalse();
 	}
 
 	@Test
 	public void testExistsReturnsFalseWhenSameCourseButDifferentStudent() {
-		InsertInDB(new Registration(new Student("s1", "Alice"), new Course("c1", "Mathematics")));
+		InsertInDB(new Registration(new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME)));
 
-		assertThat(registrationRepository.exists("s2", "c1")).isFalse();
+		assertThat(registrationRepository.exists(STUDENT_ID_2, COURSE_ID)).isFalse();
 	}
 
 	@Test
 	public void testSaveRegistrationInDatabase() {
-		Student student = new Student("s1", "Alice");
-		Course course = new Course("c1", "Mathematics");
+		Student student = new Student(STUDENT_ID, STUDENT_NAME);
+		Course course = new Course(COURSE_ID, COURSE_NAME);
 		registrationRepository.save(new Registration(student, course));
 
 		List<Registration> registrations = retrieveAllRegistrations();
 		assertThat(retrieveAllRegistrations()).hasSize(1);
-		assertThat(registrations.get(0).getStudent().getId()).isEqualTo("s1");
-		assertThat(registrations.get(0).getCourse().getId()).isEqualTo("c1");
+		assertThat(registrations.get(0).getStudent().getId()).isEqualTo(STUDENT_ID);
+		assertThat(registrations.get(0).getCourse().getId()).isEqualTo(COURSE_ID);
 	}
 
 	@Test
 	public void testReturnEmptyListWhenStudentHasNoRegistrations() {
-		List<Registration> registrationsForStudent = registrationRepository.findByStudentId("s1");
+		List<Registration> registrationsForStudent = registrationRepository.findByStudentId(STUDENT_ID);
 
 		assertThat(registrationsForStudent).isEmpty();
 	}
 
 	@Test
 	public void testReturnRegistrationForStudentWhenOneRegistrationExists() {
-		InsertInDB(new Registration(new Student("s1", "Alice"), new Course("c1", "Mathematics")));
+		InsertInDB(new Registration(new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME)));
 
-		List<Registration> registrationsForStudent = registrationRepository.findByStudentId("s1");
+		List<Registration> registrationsForStudent = registrationRepository.findByStudentId(STUDENT_ID);
 
 		assertThat(registrationsForStudent).hasSize(1);
-		assertThat(registrationsForStudent.get(0).getStudent().getId()).isEqualTo("s1");
-		assertThat(registrationsForStudent.get(0).getCourse().getId()).isEqualTo("c1");
+		assertThat(registrationsForStudent.get(0).getStudent().getId()).isEqualTo(STUDENT_ID);
+		assertThat(registrationsForStudent.get(0).getCourse().getId()).isEqualTo(COURSE_ID);
 	}
 
 	@Test
 	public void testReturnRegistrationForStudentWhenMultipleRegistrationExists() {
-		InsertInDB(new Registration(new Student("s1", "Alice"), new Course("c1", "Mathematics")));
-		InsertInDB(new Registration(new Student("s1", "Alice"), new Course("c2", "Physics")));
+		InsertInDB(new Registration(new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME)));
+		InsertInDB(new Registration(new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID_2, COURSE_NAME_2)));
 
-		List<Registration> registrationsForStudent = registrationRepository.findByStudentId("s1");
+		List<Registration> registrationsForStudent = registrationRepository.findByStudentId(STUDENT_ID);
 
 		assertThat(registrationsForStudent).hasSize(2);
 		assertThat(registrationsForStudent).extracting(r -> r.getStudent().getId(), r -> r.getCourse().getId())
-				.containsExactlyInAnyOrder(tuple("s1", "c1"), tuple("s1", "c2"));
+				.containsExactlyInAnyOrder(tuple(STUDENT_ID, COURSE_ID), tuple(STUDENT_ID, COURSE_ID_2));
 	}
 
 	@Test
 	public void testShouldNotReturnRegistrationsBelongingToOtherStudents() {
-		InsertInDB(new Registration(new Student("s1", "Alice"), new Course("c1", "Mathematics")));
-		InsertInDB(new Registration(new Student("s2", "Bob"), new Course("c1", "Mathematics")));
+		InsertInDB(new Registration(new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME)));
+		InsertInDB(new Registration(new Student(STUDENT_ID_2, STUDENT_NAME_2), new Course(COURSE_ID, COURSE_NAME)));
 
-		List<Registration> registrationsForStudent = registrationRepository.findByStudentId("s1");
+		List<Registration> registrationsForStudent = registrationRepository.findByStudentId(STUDENT_ID);
 
 		assertThat(registrationsForStudent).hasSize(1);
-		assertThat(registrationsForStudent.get(0).getStudent().getId()).isEqualTo("s1");
+		assertThat(registrationsForStudent.get(0).getStudent().getId()).isEqualTo(STUDENT_ID);
 	}
 
 	private List<Registration> retrieveAllRegistrations() {
-		return StreamSupport.stream(registrationCollection.find().spliterator(), false)
+		return StreamSupport.stream(registrationCollection.find(session).spliterator(), false)
 				.map(document -> new Registration(
 						new Student("" + document.get("studentId"), "" + document.get("studentName")),
 						new Course("" + document.get("courseId"), "" + document.get("courseName"))))
@@ -156,7 +198,7 @@ public class RegistrationRepositoryIT {
 	}
 
 	private void InsertInDB(Registration registration) {
-		registrationCollection.insertOne(new Document().append("studentId", registration.getStudent().getId())
+		registrationCollection.insertOne(session, new Document().append("studentId", registration.getStudent().getId())
 				.append("studentName", registration.getStudent().getName())
 				.append("courseId", registration.getCourse().getId())
 				.append("courseName", registration.getCourse().getName()));
