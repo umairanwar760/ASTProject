@@ -20,6 +20,7 @@ import org.testcontainers.containers.MongoDBContainer;
 
 import com.mongodb.MongoClient;
 import com.mongodb.ServerAddress;
+import com.mongodb.client.ClientSession;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 
@@ -36,11 +37,13 @@ public class StudentRepositoryIT {
 	private MongoClient mongoClient;
 	private MongoStudentRepository studentRepository;
 	private MongoCollection<Document> studentCollection;
+	private ClientSession session;
 
 	@Before
 	public void setUp() {
 		mongoClient = new MongoClient(new ServerAddress(mongo.getHost(), mongo.getFirstMappedPort()));
-		studentRepository = new MongoStudentRepository(mongoClient, DATABASE_NAME, COLLECTION_NAME);
+		session = mongoClient.startSession();
+		studentRepository = new MongoStudentRepository(mongoClient, DATABASE_NAME, COLLECTION_NAME, session);
 		MongoDatabase database = mongoClient.getDatabase(DATABASE_NAME);
 		database.drop();
 		studentCollection = database.getCollection(COLLECTION_NAME);
@@ -51,6 +54,42 @@ public class StudentRepositoryIT {
 		if (mongoClient != null) {
 			mongoClient.close();
 		}
+		if (session != null) {
+			session.close();
+		}
+	}
+
+	@Test
+	public void testSaveStudentIsRolledBack() {
+		session.startTransaction();
+		try {
+			studentRepository.save(new Student(STUDENT_ID, STUDENT_NAME));
+			assertThat(retrieveAllStudents()).isNotEmpty();
+			session.abortTransaction();
+		} finally {
+			if (session.hasActiveTransaction()) {
+				session.abortTransaction();
+			}
+		}
+		assertThat(studentCollection.find(new Document("id", STUDENT_ID)).first()).isNull();
+	}
+
+	@Test
+	public void testCommittedStudentIsPersisted() {
+		session.startTransaction();
+		try {
+			studentRepository.save(new Student(STUDENT_ID, STUDENT_NAME));
+			session.commitTransaction();
+		} finally {
+			if (session.hasActiveTransaction()) {
+				session.abortTransaction();
+			}
+		}
+		Document saved = studentCollection.find(new Document("id", STUDENT_ID)).first();
+
+		assertThat(saved).isNotNull();
+		assertThat(saved.getString("name")).isEqualTo(STUDENT_NAME);
+
 	}
 
 	@Test
@@ -63,7 +102,7 @@ public class StudentRepositoryIT {
 	}
 
 	private List<Student> retrieveAllStudents() {
-		return StreamSupport.stream(studentCollection.find().spliterator(), false)
+		return StreamSupport.stream(studentCollection.find(session).spliterator(), false)
 				.map(document -> new Student("" + document.get("id"), "" + document.get("name")))
 				.collect(Collectors.toList());
 	}
@@ -100,7 +139,8 @@ public class StudentRepositoryIT {
 	}
 
 	private void InsertInDB(Student student) {
-		studentCollection.insertOne(new Document().append("id", student.getId()).append("name", student.getName()));
+		studentCollection.insertOne(session,
+				new Document().append("id", student.getId()).append("name", student.getName()));
 
 	}
 

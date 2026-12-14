@@ -13,10 +13,6 @@ public class MongoStudentRepository implements StudentRepository {
 	private final MongoCollection<Document> studentCollection;
 	private ClientSession session;
 
-	public MongoStudentRepository(MongoClient mongoClient, String dbName, String collectionName) {
-		this.studentCollection = mongoClient.getDatabase(dbName).getCollection(collectionName);
-	}
-
 	public MongoStudentRepository(MongoClient mongoClient, String dbName, String collectionName,
 			ClientSession session) {
 		this.studentCollection = mongoClient.getDatabase(dbName).getCollection(collectionName);
@@ -26,8 +22,7 @@ public class MongoStudentRepository implements StudentRepository {
 	@Override
 	public Student findById(String studentId) {
 		Document id = new Document("id", studentId);
-		Document document = (session == null ? studentCollection.find(id).first()
-				: studentCollection.find(session, id).first());
+		Document document = studentCollection.find(session, id).first();
 		if (document == null) {
 			return null;
 		}
@@ -37,18 +32,12 @@ public class MongoStudentRepository implements StudentRepository {
 	@Override
 	public void save(Student student) {
 		Document studentDocument = new Document().append("id", student.getId()).append("name", student.getName());
-		if (session == null) {
-			studentCollection.insertOne(studentDocument);
-		} else {
-			studentCollection.insertOne(session, studentDocument);
-		}
-
+		studentCollection.insertOne(session, studentDocument);
 	}
 
 	@Override
 	public boolean existsById(String studentId) {
 		Document id = new Document("id", studentId);
-		return session == null ? studentCollection.find(id).first() != null
-				: studentCollection.find(session, id).first() != null;
+		return studentCollection.find(session, id).first() != null;
 	}
 }

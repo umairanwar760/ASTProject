@@ -16,9 +16,11 @@ import org.testcontainers.containers.MongoDBContainer;
 
 import com.mongodb.MongoClient;
 import com.mongodb.ServerAddress;
+import com.mongodb.client.ClientSession;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.umair.app.student_courses.model.Course;
+import com.umair.app.student_courses.model.Student;
 import com.umair.app.student_courses.repository.mongo.MongoCourseRepository;
 
 public class CourseRepositoryIT {
@@ -34,11 +36,14 @@ public class CourseRepositoryIT {
 	private MongoClient mongoClient;
 	private MongoCourseRepository courseRepository;
 	private MongoCollection<Document> courseCollection;
+	private ClientSession session;
+
 
 	@Before
 	public void setUp() {
 		mongoClient = new MongoClient(new ServerAddress(mongoContainer.getHost(), mongoContainer.getFirstMappedPort()));
-		courseRepository = new MongoCourseRepository(mongoClient, DATABASE_NAME, COLLECTION_NAME);
+		session = mongoClient.startSession();
+		courseRepository = new MongoCourseRepository(mongoClient, DATABASE_NAME, COLLECTION_NAME, session);
 		MongoDatabase database = mongoClient.getDatabase(DATABASE_NAME);
 		database.drop();
 		courseCollection = database.getCollection(COLLECTION_NAME);
@@ -49,8 +54,45 @@ public class CourseRepositoryIT {
 		if (mongoClient != null) {
 			mongoClient.close();
 		}
+		if (session != null) {
+			session.close();
+		}
 	}
 
+	@Test
+	public void testSaveCourseIsRolledBack() {
+		session.startTransaction();
+		try {
+			courseRepository.save(new Course(COURSE_ID, COURSE_NAME));
+
+			assertThat(retrieveAllCourses()).isNotEmpty();
+
+			session.abortTransaction();
+		} finally {
+			if (session.hasActiveTransaction()) {
+				session.abortTransaction();
+			}
+		}
+		assertThat(courseCollection.find(new Document("id", COURSE_ID)).first()).isNull();
+	}
+
+	@Test
+	public void testCommittedCourseIsPersisted() {
+		session.startTransaction();
+		try {
+			courseRepository.save(new Course(COURSE_ID, COURSE_NAME));
+			session.commitTransaction();
+		} finally {
+			if (session.hasActiveTransaction()) {
+				session.abortTransaction();
+			}
+		}
+		Document saved = courseCollection.find(new Document("id", COURSE_ID)).first();
+
+		assertThat(saved).isNotNull();
+		assertThat(saved.getString("name")).isEqualTo(COURSE_NAME);
+
+	}
 	@Test
 	public void testSaveCourse() {
 		Course course = new Course(COURSE_ID, COURSE_NAME);
@@ -61,7 +103,7 @@ public class CourseRepositoryIT {
 	}
 
 	private List<Course> retrieveAllCourses() {
-		return StreamSupport.stream(courseCollection.find().spliterator(), false)
+		return StreamSupport.stream(courseCollection.find(session).spliterator(), false)
 				.map(document -> new Course("" + document.get("id"), "" + document.get("name")))
 				.collect(Collectors.toList());
 	}
@@ -98,7 +140,7 @@ public class CourseRepositoryIT {
 	}
 
 	private void InsertInDB(Course course) {
-		courseCollection.insertOne(new Document().append("id", course.getId()).append("name", course.getName()));
+		courseCollection.insertOne(session,new Document().append("id", course.getId()).append("name", course.getName()));
 
 	}
 }
