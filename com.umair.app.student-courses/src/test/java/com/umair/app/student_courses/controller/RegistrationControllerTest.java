@@ -8,6 +8,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -55,9 +59,9 @@ public class RegistrationControllerTest {
 	@Before
 	public void setUp() {
 		closeable = MockitoAnnotations.openMocks(this);
-		
+
 		when(transactionManager.doInTransaction(any()))
-		.thenAnswer(answer((TransactionCode<?> code) -> code.apply(courseRegistrationRepository)));
+				.thenAnswer(answer((TransactionCode<?> code) -> code.apply(courseRegistrationRepository)));
 		student = new Student(STUDENT_ID, STUDENT_NAME);
 		course = new Course(COURSE_ID, COURSE_NAME);
 	}
@@ -85,7 +89,7 @@ public class RegistrationControllerTest {
 	public void testRegisterStudentToCourseWhenStudentDoesNotExist() {
 		when(courseRegistrationRepository.findStudentById(STUDENT_ID)).thenReturn(null);
 		when(courseRegistrationRepository.findCourseById(COURSE_ID)).thenReturn(course);
-	
+
 		assertThatThrownBy(() -> registrationController.register(STUDENT_ID, COURSE_ID))
 				.isInstanceOf(IllegalStateException.class).hasMessage("Student does not exist");
 
@@ -117,4 +121,28 @@ public class RegistrationControllerTest {
 		verify(courseRegistrationRepository, never()).save(any(Registration.class));
 	}
 
+	@Test
+	public void testListRegistrationsForStudentWhenNoCourseRegisteredIsEmpty() {
+
+		when(courseRegistrationRepository.findByStudentId(STUDENT_ID)).thenReturn(Collections.emptyList());
+
+		List<Registration> registrations = registrationController.findRegistrationsForStudent(STUDENT_ID);
+
+		assertThat(registrations).isEmpty();
+		verify(transactionManager).doInTransaction(any());
+	}
+
+	@Test
+	public void testListRegistrationsForStudentWhenCourseRegistered() {
+		Registration first = new Registration(student, course);
+		Course course2 = new Course(COURSE_ID_2, COURSE_NAME_2);
+		Registration second = new Registration(student, course2);
+		when(courseRegistrationRepository.findByStudentId(STUDENT_ID)).thenReturn(Arrays.asList(first, second));
+
+		List<Registration> registrations = registrationController.findRegistrationsForStudent(STUDENT_ID);
+
+		assertThat(registrations).containsExactly(first, second);
+		verify(transactionManager).doInTransaction(any());
+
+	}
 }
