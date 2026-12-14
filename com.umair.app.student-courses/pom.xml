@@ -24,6 +24,7 @@
 		<testcontainers.version>1.21.4</testcontainers.version>
 		<buildhelper.version>3.6.0</buildhelper.version>
 		<failsafe.version>3.5.2</failsafe.version>
+		<mockito.version>4.11.0</mockito.version>
 		<sonar.coverage.exclusions>
 		</sonar.coverage.exclusions>
 	</properties>
@@ -61,6 +62,12 @@
 			<groupId>org.testcontainers</groupId>
 			<artifactId>mongodb</artifactId>
 			<version>${testcontainers.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.mockito</groupId>
+			<artifactId>mockito-core</artifactId>
+			<version>${mockito.version}</version>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
