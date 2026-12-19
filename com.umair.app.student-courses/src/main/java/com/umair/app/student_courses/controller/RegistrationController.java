@@ -6,42 +6,49 @@ import com.umair.app.student_courses.TransactionManager;
 import com.umair.app.student_courses.model.Course;
 import com.umair.app.student_courses.model.Registration;
 import com.umair.app.student_courses.model.Student;
-
+import com.umair.app.student_courses.view.RegistrationView;
 
 public class RegistrationController {
 
-    private final TransactionManager transactionManager;
+	private final TransactionManager transactionManager;
+	private final RegistrationView registrationView;
 
-    public RegistrationController(
-            TransactionManager transactionManager) {
-        this.transactionManager = transactionManager;
-    }
+	public RegistrationController(TransactionManager transactionManager, RegistrationView registrationView) {
+		this.transactionManager = transactionManager;
+		this.registrationView = registrationView;
+	}
 
-    public Registration register(String studentId, String courseId) {
+	public void register(String studentId, String courseId) {
 
-        return transactionManager.doInTransaction(registrationRepository -> {
-            Student student = registrationRepository.findStudentById(studentId);
-            Course course = registrationRepository.findCourseById(courseId);
-        	
-            if(student == null) {
-                throw new IllegalStateException("Student does not exist");
-            }
-            if(course == null) {
-                throw new IllegalStateException("Course does not exist");
-            }
-            if (registrationRepository.exists(studentId, courseId)) {
-                throw new IllegalStateException("Student is already registered to this course");
-            }
+		try {
+			Registration registration = transactionManager.doInTransaction(registrationRepository -> {
+				Student student = registrationRepository.findStudentById(studentId);
+				Course course = registrationRepository.findCourseById(courseId);
 
-            Registration registration = new Registration(student, course);
-            registrationRepository.save(registration);
-            return registration;
-        });
-    }
-    
-    public List<Registration> findRegistrationsForStudent(String studentId) {
-		return transactionManager.doInTransaction(registrationRepository ->
+				if (student == null) {
+					throw new IllegalStateException("Student does not exist");
+				}
+				if (course == null) {
+					throw new IllegalStateException("Course does not exist");
+				}
+				if (registrationRepository.exists(studentId, courseId)) {
+					throw new IllegalStateException("Student is already registered to this course");
+				}
+
+				Registration newRegistration = new Registration(student, course);
+				registrationRepository.save(newRegistration);
+				return newRegistration;
+			});
+			registrationView.registrationSucceeded(registration);
+		} catch (IllegalStateException exception) {
+			registrationView.registrationFailed(exception.getMessage());
+		}
+	}
+
+	public void findRegistrationsForStudent(String studentId) {
+		List<Registration> registrations = transactionManager.doInTransaction(registrationRepository ->
         registrationRepository.findByStudentId(studentId));
+		registrationView.showRegistrations(registrations);
 	}
 
 }
