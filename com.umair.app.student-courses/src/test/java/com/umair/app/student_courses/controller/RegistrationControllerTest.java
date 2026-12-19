@@ -1,10 +1,10 @@
 package com.umair.app.student_courses.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.AdditionalAnswers.answer;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -15,7 +15,7 @@ import java.util.List;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.mockito.InjectMocks;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
@@ -27,6 +27,7 @@ import com.umair.app.student_courses.model.Student;
 import com.umair.app.student_courses.repository.CourseRegistrationRepository;
 import com.umair.app.student_courses.repository.CourseRepository;
 import com.umair.app.student_courses.repository.StudentRepository;
+import com.umair.app.student_courses.view.RegistrationView;
 
 public class RegistrationControllerTest {
 
@@ -49,7 +50,9 @@ public class RegistrationControllerTest {
 	@Mock
 	private TransactionManager transactionManager;
 
-	@InjectMocks
+	@Mock
+	private RegistrationView registrationView;
+
 	private RegistrationController registrationController;
 
 	private AutoCloseable closeable;
@@ -59,6 +62,7 @@ public class RegistrationControllerTest {
 	@Before
 	public void setUp() {
 		closeable = MockitoAnnotations.openMocks(this);
+		registrationController = new RegistrationController(transactionManager, registrationView);
 
 		when(transactionManager.doInTransaction(any()))
 				.thenAnswer(answer((TransactionCode<?> code) -> code.apply(courseRegistrationRepository)));
@@ -77,11 +81,16 @@ public class RegistrationControllerTest {
 		when(courseRegistrationRepository.findCourseById(COURSE_ID)).thenReturn(course);
 		when(courseRegistrationRepository.exists(STUDENT_ID, COURSE_ID)).thenReturn(false);
 
-		Registration registration = registrationController.register(STUDENT_ID, COURSE_ID);
+		registrationController.register(STUDENT_ID, COURSE_ID);
+
+		ArgumentCaptor<Registration> registrationCaptor = ArgumentCaptor.forClass(Registration.class);
+		verify(courseRegistrationRepository).save(registrationCaptor.capture());
+		Registration registration = registrationCaptor.getValue();
 
 		assertThat(registration.getStudent()).isEqualTo(student);
 		assertThat(registration.getCourse()).isEqualTo(course);
 		verify(courseRegistrationRepository).save(registration);
+		verify(registrationView).registrationSucceeded(registration);
 		verify(transactionManager).doInTransaction(any());
 	}
 
@@ -90,9 +99,9 @@ public class RegistrationControllerTest {
 		when(courseRegistrationRepository.findStudentById(STUDENT_ID)).thenReturn(null);
 		when(courseRegistrationRepository.findCourseById(COURSE_ID)).thenReturn(course);
 
-		assertThatThrownBy(() -> registrationController.register(STUDENT_ID, COURSE_ID))
-				.isInstanceOf(IllegalStateException.class).hasMessage("Student does not exist");
+		registrationController.register(STUDENT_ID, COURSE_ID);
 
+		verify(registrationView).registrationFailed("Student does not exist");
 		verify(courseRegistrationRepository, never()).save(any(Registration.class));
 
 	}
@@ -102,11 +111,10 @@ public class RegistrationControllerTest {
 		when(courseRegistrationRepository.findStudentById(STUDENT_ID)).thenReturn(student);
 		when(courseRegistrationRepository.findCourseById(COURSE_ID)).thenReturn(null);
 
-		assertThatThrownBy(() -> registrationController.register(STUDENT_ID, COURSE_ID))
-				.isInstanceOf(IllegalStateException.class).hasMessage("Course does not exist");
+		registrationController.register(STUDENT_ID, COURSE_ID);
 
+		verify(registrationView).registrationFailed("Course does not exist");
 		verify(courseRegistrationRepository, never()).save(any(Registration.class));
-
 	}
 
 	@Test
@@ -115,10 +123,10 @@ public class RegistrationControllerTest {
 		when(courseRegistrationRepository.findCourseById(COURSE_ID)).thenReturn(course);
 		when(courseRegistrationRepository.exists(STUDENT_ID, COURSE_ID)).thenReturn(true);
 
-		assertThatThrownBy(() -> registrationController.register(STUDENT_ID, COURSE_ID))
-				.isInstanceOf(IllegalStateException.class).hasMessageContaining("already registered");
+		registrationController.register(STUDENT_ID, COURSE_ID);
 
 		verify(courseRegistrationRepository, never()).save(any(Registration.class));
+		verify(registrationView).registrationFailed("Student is already registered to this course");
 	}
 
 	@Test
@@ -126,10 +134,10 @@ public class RegistrationControllerTest {
 
 		when(courseRegistrationRepository.findByStudentId(STUDENT_ID)).thenReturn(Collections.emptyList());
 
-		List<Registration> registrations = registrationController.findRegistrationsForStudent(STUDENT_ID);
+		registrationController.findRegistrationsForStudent(STUDENT_ID);
 
-		assertThat(registrations).isEmpty();
-		verify(transactionManager).doInTransaction(any());
+		verify(registrationView).showRegistrations(Collections.emptyList());
+		verify(transactionManager, times(1)).doInTransaction(any());
 	}
 
 	@Test
@@ -139,10 +147,11 @@ public class RegistrationControllerTest {
 		Registration second = new Registration(student, course2);
 		when(courseRegistrationRepository.findByStudentId(STUDENT_ID)).thenReturn(Arrays.asList(first, second));
 
-		List<Registration> registrations = registrationController.findRegistrationsForStudent(STUDENT_ID);
+		registrationController.findRegistrationsForStudent(STUDENT_ID);
 
-		assertThat(registrations).containsExactly(first, second);
-		verify(transactionManager).doInTransaction(any());
+		List<Registration> registrations = Arrays.asList(first, second);
+		verify(registrationView).showRegistrations(registrations);
+		verify(transactionManager, times(1)).doInTransaction(any());
 
 	}
 }
