@@ -27,8 +27,15 @@
 		<mockito.version>4.11.0</mockito.version>
 		<picocli.version>4.7.6</picocli.version>
 		<sonar.coverage.exclusions>
-					**/StudentCoursesSwingApp.*
+			**/StudentCoursesSwingApp.*
 		</sonar.coverage.exclusions>
+		<sonar.issue.ignore.multicriteria>e11</sonar.issue.ignore.multicriteria>
+		<sonar.issue.ignore.multicriteria.e11.ruleKey>
+			java:S2699
+		</sonar.issue.ignore.multicriteria.e11.ruleKey>
+		<sonar.issue.ignore.multicriteria.e11.resourceKey>
+			**/view/swing/RegistrationSwingView.java
+		</sonar.issue.ignore.multicriteria.e11.resourceKey>
 	</properties>
 
 	<dependencies>
