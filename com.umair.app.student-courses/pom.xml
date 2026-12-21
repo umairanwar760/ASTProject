@@ -34,7 +34,7 @@
 			java:S2699
 		</sonar.issue.ignore.multicriteria.e11.ruleKey>
 		<sonar.issue.ignore.multicriteria.e11.resourceKey>
-			**/view/swing/RegistrationSwingView.java
+			**/RegistrationSwingViewTest.java
 		</sonar.issue.ignore.multicriteria.e11.resourceKey>
 	</properties>
 
