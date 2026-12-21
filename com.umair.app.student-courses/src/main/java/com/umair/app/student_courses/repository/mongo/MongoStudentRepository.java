@@ -31,7 +31,7 @@ public class MongoStudentRepository implements StudentRepository {
 
 	@Override
 	public void save(Student student) {
-		Document studentDocument = new Document().append("id", student.getId()).append("name", student.getName());
+		Document studentDocument = new Document().append("id", student.getStudentId()).append("name", student.getStudentName());
 		studentCollection.insertOne(session, studentDocument);
 	}
 

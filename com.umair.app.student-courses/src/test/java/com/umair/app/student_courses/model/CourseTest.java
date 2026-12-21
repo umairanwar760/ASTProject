@@ -15,8 +15,8 @@ public class CourseTest {
 	public void TestCreateCourseWhenIdAndNameAreNotNullOrEmpty() {
 		Course course = new Course(COURSE_ID, COURSE_NAME);
 
-		assertThat(course.getId()).isEqualTo(COURSE_ID);
-		assertThat(course.getName()).isEqualTo(COURSE_NAME);
+		assertThat(course.getCourseId()).isEqualTo(COURSE_ID);
+		assertThat(course.getCourseName()).isEqualTo(COURSE_NAME);
 	}
 
 	@Test

@@ -91,8 +91,8 @@ public class MongoTransactionManagerIT {
 				.doInTransaction(repository -> repository.findByStudentId(STUDENT_ID));
 
 		assertThat(stored).hasSize(1);
-		assertThat(stored.get(0).getStudent().getId()).isEqualTo(STUDENT_ID);
-		assertThat(stored.get(0).getCourse().getId()).isEqualTo(COURSE_ID);
+		assertThat(stored.get(0).getStudent().getStudentId()).isEqualTo(STUDENT_ID);
+		assertThat(stored.get(0).getCourse().getCourseId()).isEqualTo(COURSE_ID);
 
 	}
 
@@ -106,7 +106,7 @@ public class MongoTransactionManagerIT {
 		Course found = transactionManager.doInTransaction(repository -> repository.findCourseById(COURSE_ID));
 
 		assertThat(found).isNotNull();
-		assertThat(found.getId()).isEqualTo(COURSE_ID);
+		assertThat(found.getCourseId()).isEqualTo(COURSE_ID);
 	}
 
 	@Test
@@ -147,11 +147,11 @@ public class MongoTransactionManagerIT {
 			return course;
 		});
 
-		Boolean exists = transactionManager.doInTransaction(repository -> repository.courseExistsById(saved.getId()));
-		Course found = transactionManager.doInTransaction(repository -> repository.findCourseById(saved.getId()));
+		Boolean exists = transactionManager.doInTransaction(repository -> repository.courseExistsById(saved.getCourseId()));
+		Course found = transactionManager.doInTransaction(repository -> repository.findCourseById(saved.getCourseId()));
 
 		assertThat(found).isNotNull();
-		assertThat(found.getId()).isEqualTo(COURSE_ID_2);
+		assertThat(found.getCourseId()).isEqualTo(COURSE_ID_2);
 		assertThat(exists).isTrue();
 	}
 
@@ -163,11 +163,11 @@ public class MongoTransactionManagerIT {
 			return student;
 		});
 
-		Boolean exists = transactionManager.doInTransaction(repository -> repository.studentExistsById(saved.getId()));
-		Student found = transactionManager.doInTransaction(repository -> repository.findStudentById(saved.getId()));
+		Boolean exists = transactionManager.doInTransaction(repository -> repository.studentExistsById(saved.getStudentId()));
+		Student found = transactionManager.doInTransaction(repository -> repository.findStudentById(saved.getStudentId()));
 
 		assertThat(found).isNotNull();
-		assertThat(found.getId()).isEqualTo("s2");
+		assertThat(found.getStudentId()).isEqualTo("s2");
 		assertThat(exists).isTrue();
 	}
 
@@ -184,8 +184,8 @@ public class MongoTransactionManagerIT {
 				.doInTransaction(repository -> repository.findByStudentId(STUDENT_ID));
 
 		assertThat(stored.size()).isEqualTo(1);
-		assertThat(stored.get(0).getStudent().getId()).isEqualTo(STUDENT_ID);
-		assertThat(stored.get(0).getCourse().getId()).isEqualTo(COURSE_ID);
+		assertThat(stored.get(0).getStudent().getStudentId()).isEqualTo(STUDENT_ID);
+		assertThat(stored.get(0).getCourse().getCourseId()).isEqualTo(COURSE_ID);
 		assertThat(exists).isTrue();
 
 	}

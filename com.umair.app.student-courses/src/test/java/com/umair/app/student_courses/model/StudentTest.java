@@ -14,8 +14,8 @@ public class StudentTest {
 	public void TestCreateStudentWhenIdAndNameAreNotNullOrEmpty() {
 		Student student = new Student(STUDENT_ID, STUDENT_NAME);
 
-		assertThat(student.getId()).isEqualTo(STUDENT_ID);
-		assertThat(student.getName()).isEqualTo(STUDENT_NAME);
+		assertThat(student.getStudentId()).isEqualTo(STUDENT_ID);
+		assertThat(student.getStudentName()).isEqualTo(STUDENT_NAME);
 	}
 
 	@Test
