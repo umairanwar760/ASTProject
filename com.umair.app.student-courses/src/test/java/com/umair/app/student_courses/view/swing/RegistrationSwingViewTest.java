@@ -24,150 +24,153 @@ import org.mockito.MockitoAnnotations;
 @RunWith(GUITestRunner.class)
 public class RegistrationSwingViewTest extends AssertJSwingJUnitTestCase {
 
-    private static final String COURSE_NAME_2 = "Physics";
+	private static final String COURSE_NAME_2 = "Physics";
 	private static final String COURSE_ID_2 = "c2";
 	private static final String COURSE_NAME = "Mathematics";
-	private static final String STUDENT_NAME = "STUDENT_NAME";
+	private static final String STUDENT_NAME = "Alice";
 	private static final String STUDENT_ID = "s1";
 	private static final String COURSE_ID = "c1";
 	private FrameFixture window;
-    private RegistrationSwingView registrationView;
+	private RegistrationSwingView registrationView;
 
-    @Mock
-    private RegistrationController registrationController;
+	@Mock
+	private RegistrationController registrationController;
 
-    private AutoCloseable closeable;
+	private AutoCloseable closeable;
 
-    @Override
-    protected void onSetUp() {
-        closeable = MockitoAnnotations.openMocks(this);
-        GuiActionRunner.execute(() -> {
-        	registrationView = new RegistrationSwingView();
-        	registrationView.setRegistrationController(registrationController);
-            return registrationView;
-        });
-        window = new FrameFixture(robot(), registrationView);
-        window.show();
-        robot().waitForIdle();
-    }
+	@Override
+	protected void onSetUp() {
+		closeable = MockitoAnnotations.openMocks(this);
+		GuiActionRunner.execute(() -> {
+			registrationView = new RegistrationSwingView();
+			registrationView.setRegistrationController(registrationController);
+			return registrationView;
+		});
+		window = new FrameFixture(robot(), registrationView);
+		window.show();
+		robot().waitForIdle();
+	}
 
-    @Override
-    protected void onTearDown() throws Exception {
-        closeable.close();
-    }
+	@Override
+	protected void onTearDown() throws Exception {
+		closeable.close();
+	}
 
-    @Test
-    @GUITest
-    public void testRegistrationControlsInitialStates() {
-        window.requireTitle("Student Course Registration");
-        window.label(JLabelMatcher.withText("Student ID").andShowing());
-        window.textBox("studentIdField").requireEnabled();
-        window.label(JLabelMatcher.withText("Course ID").andShowing());
-        window.textBox("courseIdField").requireEnabled();
-        window.button(JButtonMatcher.withText("Register")).requireDisabled();
-        window.button("showRegistrationsButton").requireDisabled();
-        window.label("statusLabel").requireText(" ");
-    }
+	@Test
+	@GUITest
+	public void testRegistrationControlsInitialStates() {
+		window.requireTitle("Student Course Registration");
+		window.label(JLabelMatcher.withText("Student ID").andShowing());
+		window.textBox("studentIdField").requireEnabled();
+		window.label(JLabelMatcher.withText("Course ID").andShowing());
+		window.textBox("courseIdField").requireEnabled();
+		window.button(JButtonMatcher.withText("Register")).requireDisabled();
+		window.button("showRegistrationsButton").requireDisabled();
+		window.label("statusLabel").requireText(" ");
+	}
 
-    @Test
-    public void testRegisterButtonDisabledWhenStudentIdIsMissing() {
-        window.textBox("courseIdField").enterText(COURSE_ID);
+	@Test
+	public void testRegisterButtonDisabledWhenStudentIdIsMissing() {
+		window.textBox("courseIdField").enterText(COURSE_ID);
 
-        window.button(JButtonMatcher.withText("Register")).requireDisabled();
-    }
+		window.button(JButtonMatcher.withText("Register")).requireDisabled();
+	}
 
-    @Test
-    public void testRegisterButtonDisabledWhenCourseIdIsMissing() {
-        window.textBox("studentIdField").enterText(STUDENT_ID);
+	@Test
+	public void testRegisterButtonDisabledWhenCourseIdIsMissing() {
+		window.textBox("studentIdField").enterText(STUDENT_ID);
 
-        window.button(JButtonMatcher.withText("Register")).requireDisabled();
-    }
+		window.button(JButtonMatcher.withText("Register")).requireDisabled();
+	}
 
-    @Test
-    public void testRegisterButtonDisabledWhenStudentIdContainsOnlyWhitespace() {
-        window.textBox("studentIdField").enterText(" ");
-        window.textBox("courseIdField").enterText(COURSE_ID);
+	@Test
+	public void testRegisterButtonDisabledWhenStudentIdContainsOnlyWhitespace() {
+		window.textBox("studentIdField").enterText(" ");
+		window.textBox("courseIdField").enterText(COURSE_ID);
 
-        window.button(JButtonMatcher.withText("Register")).requireDisabled();
-    }
-    @Test
-    public void testRegisterButtonDisabledWhenCourseIdContainsOnlyWhitespace() {
-        window.textBox("studentIdField").enterText(STUDENT_ID);
-        window.textBox("courseIdField").enterText(" ");
+		window.button(JButtonMatcher.withText("Register")).requireDisabled();
+	}
 
-        window.button(JButtonMatcher.withText("Register")).requireDisabled();
-    }
-    @Test
-    public void testRegisterButtonEnabledWhenBothIdsAreEntered() {
-        window.textBox("studentIdField").enterText(STUDENT_ID);
-        window.textBox("courseIdField").enterText(COURSE_ID);
+	@Test
+	public void testRegisterButtonDisabledWhenCourseIdContainsOnlyWhitespace() {
+		window.textBox("studentIdField").enterText(STUDENT_ID);
+		window.textBox("courseIdField").enterText(" ");
 
-        window.button(JButtonMatcher.withText("Register")).requireEnabled();
-    }
+		window.button(JButtonMatcher.withText("Register")).requireDisabled();
+	}
 
-    @Test
-    public void testRegisterButtonShouldDelegateToRegistrationController() {
-        window.textBox("studentIdField").enterText(STUDENT_ID);
-        window.textBox("courseIdField").enterText(COURSE_ID);
-        window.button("registerButton").click();
+	@Test
+	public void testRegisterButtonEnabledWhenBothIdsAreEntered() {
+		window.textBox("studentIdField").enterText(STUDENT_ID);
+		window.textBox("courseIdField").enterText(COURSE_ID);
 
-        verify(registrationController).register(STUDENT_ID, COURSE_ID);
-    }
+		window.button(JButtonMatcher.withText("Register")).requireEnabled();
+	}
 
-    @Test
-    @GUITest
-    public void testRegistrationSucceededShouldShowSuccessMessage() {
-        Registration registration = new Registration(new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME));
+	@Test
+	public void testRegisterButtonShouldDelegateToRegistrationController() {
+		window.textBox("studentIdField").enterText(STUDENT_ID);
+		window.textBox("courseIdField").enterText(COURSE_ID);
+		window.button("registerButton").click();
 
-        GuiActionRunner.execute(() -> registrationView.registrationSucceeded(registration));
+		verify(registrationController).register(STUDENT_ID, COURSE_ID);
+	}
 
-        window.label("statusLabel").requireText("Registration successful");
-    }
+	@Test
+	@GUITest
+	public void testRegistrationSucceededShouldShowSuccessMessage() {
+		Registration registration = new Registration(new Student(STUDENT_ID, STUDENT_NAME),
+				new Course(COURSE_ID, COURSE_NAME));
 
-    @Test
-    @GUITest
-    public void testRegistrationFailedShouldShowErrorMessage() {
-        GuiActionRunner.execute(() -> registrationView.registrationFailed("Student is already registered to this course"));
+		GuiActionRunner.execute(() -> registrationView.registrationSucceeded(registration));
 
-        assertThat(window.label("statusLabel").text())
-                .isEqualTo("Student is already registered to this course");
-    }
-    
-    @Test
-    public void testShowRegistrationsButtonDisabledWhenStudentIdIsMissing() {
-        window.button("showRegistrationsButton").requireDisabled();
-    }
+		window.label("statusLabel").requireText("Registration successful");
+	}
 
-    @Test
-    public void testShowRegistrationsButtonShouldDelegateToRegistrationController() {
-        window.textBox("studentIdField").enterText(STUDENT_ID);
-        window.button("showRegistrationsButton").click();
+	@Test
+	@GUITest
+	public void testRegistrationFailedShouldShowErrorMessage() {
+		GuiActionRunner
+				.execute(() -> registrationView.registrationFailed("Student is already registered to this course"));
 
-        verify(registrationController).findRegistrationsForStudent(STUDENT_ID);
-    }
+		assertThat(window.label("statusLabel").text()).isEqualTo("Student is already registered to this course");
+	}
 
-    @Test
-    @GUITest
-    public void testShowRegistrationsShouldPopulateRegistrationList() {
-        Registration mathematics = new Registration(
-                new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME));
-        Registration physics = new Registration(
-                new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID_2, COURSE_NAME_2));
+	@Test
+	public void testShowRegistrationsButtonDisabledWhenStudentIdIsMissing() {
+		window.button("showRegistrationsButton").requireDisabled();
+	}
 
-        GuiActionRunner.execute(() -> registrationView.showRegistrations(Arrays.asList(mathematics, physics)));
+	@Test
+	public void testShowRegistrationsButtonShouldDelegateToRegistrationController() {
+		window.textBox("studentIdField").enterText(STUDENT_ID);
+		window.button("showRegistrationsButton").click();
 
-        assertThat(window.list("registrationsList").contents())
-                .containsExactly("STUDENT_NAME - Mathematics", "STUDENT_NAME - Physics");
-    }
+		verify(registrationController).findRegistrationsForStudent(STUDENT_ID);
+	}
 
-    @Test
-    @GUITest
-    public void testShowRegistrationsShouldClearRegistrationListWhenEmpty() {
-        GuiActionRunner.execute(() -> registrationView.showRegistrations(Arrays.asList(
-                new Registration(new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME)))));
-        GuiActionRunner.execute(() -> registrationView.showRegistrations(Arrays.asList()));
+	@Test
+	@GUITest
+	public void testShowRegistrationsShouldPopulateRegistrationList() {
+		Registration mathematics = new Registration(new Student(STUDENT_ID, STUDENT_NAME),
+				new Course(COURSE_ID, COURSE_NAME));
+		Registration physics = new Registration(new Student(STUDENT_ID, STUDENT_NAME),
+				new Course(COURSE_ID_2, COURSE_NAME_2));
 
-        assertThat(window.list("registrationsList").contents()).isEmpty();
-    }
-    
+		GuiActionRunner.execute(() -> registrationView.showRegistrations(Arrays.asList(mathematics, physics)));
+
+		assertThat(window.list("registrationsList").contents()).containsExactly("Alice - Mathematics",
+				"Alice - Physics");
+	}
+
+	@Test
+	@GUITest
+	public void testShowRegistrationsShouldClearRegistrationListWhenEmpty() {
+		GuiActionRunner.execute(() -> registrationView.showRegistrations(Arrays
+				.asList(new Registration(new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME)))));
+		GuiActionRunner.execute(() -> registrationView.showRegistrations(Arrays.asList()));
+
+		assertThat(window.list("registrationsList").contents()).isEmpty();
+	}
+
 }
