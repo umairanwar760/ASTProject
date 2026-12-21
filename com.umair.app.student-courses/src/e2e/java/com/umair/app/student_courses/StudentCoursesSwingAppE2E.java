@@ -3,6 +3,8 @@ package com.umair.app.student_courses;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.swing.launcher.ApplicationLauncher.application;
 
+import java.util.Arrays;
+
 import javax.swing.JFrame;
 
 import org.assertj.swing.annotation.GUITest;
@@ -89,7 +91,23 @@ public class StudentCoursesSwingAppE2E extends AssertJSwingJUnitTestCase {
         assertThat(registrations.countDocuments()).isEqualTo(1);
     }
     
+	@Test
+	@GUITest
+	public void testShowRegistrationsListsOnlyRequestedStudentsCourses() {
+		registrations.insertMany(Arrays.asList(
+				new Document("studentId", STUDENT_ID).append("studentName", "Alice").append("courseId", COURSE_ID)
+						.append("courseName", "Mathematics"),
+				new Document("studentId", STUDENT_ID).append("studentName", "Alice").append("courseId", "c-physics")
+						.append("courseName", "Physics"),
+				new Document("studentId", "s-other").append("studentName", "Bob").append("courseId", COURSE_ID)
+						.append("courseName", "Mathematics")));
 
+		window.textBox("studentIdField").enterText(STUDENT_ID);
+		window.button("showRegistrationsButton").click();
+
+		assertThat(window.list("registrationsList").contents()).containsExactlyInAnyOrder("Alice - Mathematics",
+				"Alice - Physics");
+	}
     @Override
     protected void onTearDown() {
         if (window != null) {
