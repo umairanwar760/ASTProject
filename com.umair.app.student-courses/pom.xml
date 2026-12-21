@@ -25,6 +25,7 @@
 		<buildhelper.version>3.6.0</buildhelper.version>
 		<failsafe.version>3.5.2</failsafe.version>
 		<mockito.version>4.11.0</mockito.version>
+		<picocli.version>4.7.6</picocli.version>
 		<sonar.coverage.exclusions>
 		</sonar.coverage.exclusions>
 	</properties>
@@ -69,6 +70,11 @@
 			<artifactId>mockito-core</artifactId>
 			<version>${mockito.version}</version>
 			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>info.picocli</groupId>
+			<artifactId>picocli</artifactId>
+			<version>${picocli.version}</version>
 		</dependency>
 	</dependencies>
 	<build>
