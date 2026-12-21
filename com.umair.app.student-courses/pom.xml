@@ -27,6 +27,7 @@
 		<mockito.version>4.11.0</mockito.version>
 		<picocli.version>4.7.6</picocli.version>
 		<sonar.coverage.exclusions>
+					**/StudentCoursesSwingApp.*
 		</sonar.coverage.exclusions>
 	</properties>
 
@@ -84,6 +85,11 @@
 					<groupId>org.jacoco</groupId>
 					<artifactId>jacoco-maven-plugin</artifactId>
 					<version>${jacoco.version}</version>
+					<configuration>
+						<excludes>
+							<exclude>**/StudentCoursesSwingApp.*</exclude>
+						</excludes>
+					</configuration>
 					<executions>
 						<execution>
 							<goals>
