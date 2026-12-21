@@ -24,7 +24,13 @@ import org.mockito.MockitoAnnotations;
 @RunWith(GUITestRunner.class)
 public class RegistrationSwingViewTest extends AssertJSwingJUnitTestCase {
 
-    private FrameFixture window;
+    private static final String COURSE_NAME_2 = "Physics";
+	private static final String COURSE_ID_2 = "c2";
+	private static final String COURSE_NAME = "Mathematics";
+	private static final String STUDENT_NAME = "STUDENT_NAME";
+	private static final String STUDENT_ID = "s1";
+	private static final String COURSE_ID = "c1";
+	private FrameFixture window;
     private RegistrationSwingView registrationView;
 
     @Mock
@@ -65,14 +71,14 @@ public class RegistrationSwingViewTest extends AssertJSwingJUnitTestCase {
 
     @Test
     public void testRegisterButtonDisabledWhenStudentIdIsMissing() {
-        window.textBox("courseIdField").enterText("c1");
+        window.textBox("courseIdField").enterText(COURSE_ID);
 
         window.button(JButtonMatcher.withText("Register")).requireDisabled();
     }
 
     @Test
     public void testRegisterButtonDisabledWhenCourseIdIsMissing() {
-        window.textBox("studentIdField").enterText("s1");
+        window.textBox("studentIdField").enterText(STUDENT_ID);
 
         window.button(JButtonMatcher.withText("Register")).requireDisabled();
     }
@@ -80,38 +86,38 @@ public class RegistrationSwingViewTest extends AssertJSwingJUnitTestCase {
     @Test
     public void testRegisterButtonDisabledWhenStudentIdContainsOnlyWhitespace() {
         window.textBox("studentIdField").enterText(" ");
-        window.textBox("courseIdField").enterText("c1");
+        window.textBox("courseIdField").enterText(COURSE_ID);
 
         window.button(JButtonMatcher.withText("Register")).requireDisabled();
     }
     @Test
     public void testRegisterButtonDisabledWhenCourseIdContainsOnlyWhitespace() {
-        window.textBox("studentIdField").enterText("s1");
+        window.textBox("studentIdField").enterText(STUDENT_ID);
         window.textBox("courseIdField").enterText(" ");
 
         window.button(JButtonMatcher.withText("Register")).requireDisabled();
     }
     @Test
     public void testRegisterButtonEnabledWhenBothIdsAreEntered() {
-        window.textBox("studentIdField").enterText("s1");
-        window.textBox("courseIdField").enterText("c1");
+        window.textBox("studentIdField").enterText(STUDENT_ID);
+        window.textBox("courseIdField").enterText(COURSE_ID);
 
         window.button(JButtonMatcher.withText("Register")).requireEnabled();
     }
 
     @Test
     public void testRegisterButtonShouldDelegateToRegistrationController() {
-        window.textBox("studentIdField").enterText("s1");
-        window.textBox("courseIdField").enterText("c1");
+        window.textBox("studentIdField").enterText(STUDENT_ID);
+        window.textBox("courseIdField").enterText(COURSE_ID);
         window.button("registerButton").click();
 
-        verify(registrationController).register("s1", "c1");
+        verify(registrationController).register(STUDENT_ID, COURSE_ID);
     }
 
     @Test
     @GUITest
     public void testRegistrationSucceededShouldShowSuccessMessage() {
-        Registration registration = new Registration(new Student("s1", "Alice"), new Course("c1", "Mathematics"));
+        Registration registration = new Registration(new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME));
 
         GuiActionRunner.execute(() -> registrationView.registrationSucceeded(registration));
 
@@ -134,31 +140,31 @@ public class RegistrationSwingViewTest extends AssertJSwingJUnitTestCase {
 
     @Test
     public void testShowRegistrationsButtonShouldDelegateToRegistrationController() {
-        window.textBox("studentIdField").enterText("s1");
+        window.textBox("studentIdField").enterText(STUDENT_ID);
         window.button("showRegistrationsButton").click();
 
-        verify(registrationController).findRegistrationsForStudent("s1");
+        verify(registrationController).findRegistrationsForStudent(STUDENT_ID);
     }
 
     @Test
     @GUITest
     public void testShowRegistrationsShouldPopulateRegistrationList() {
         Registration mathematics = new Registration(
-                new Student("s1", "Alice"), new Course("c1", "Mathematics"));
+                new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME));
         Registration physics = new Registration(
-                new Student("s1", "Alice"), new Course("c2", "Physics"));
+                new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID_2, COURSE_NAME_2));
 
         GuiActionRunner.execute(() -> registrationView.showRegistrations(Arrays.asList(mathematics, physics)));
 
         assertThat(window.list("registrationsList").contents())
-                .containsExactly("Alice - Mathematics", "Alice - Physics");
+                .containsExactly("STUDENT_NAME - Mathematics", "STUDENT_NAME - Physics");
     }
 
     @Test
     @GUITest
     public void testShowRegistrationsShouldClearRegistrationListWhenEmpty() {
         GuiActionRunner.execute(() -> registrationView.showRegistrations(Arrays.asList(
-                new Registration(new Student("s1", "Alice"), new Course("c1", "Mathematics")))));
+                new Registration(new Student(STUDENT_ID, STUDENT_NAME), new Course(COURSE_ID, COURSE_NAME)))));
         GuiActionRunner.execute(() -> registrationView.showRegistrations(Arrays.asList()));
 
         assertThat(window.list("registrationsList").contents()).isEmpty();
