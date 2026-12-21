@@ -25,7 +25,9 @@
 		<buildhelper.version>3.6.0</buildhelper.version>
 		<failsafe.version>3.5.2</failsafe.version>
 		<mockito.version>4.11.0</mockito.version>
+		<picocli.version>4.7.6</picocli.version>
 		<sonar.coverage.exclusions>
+					**/StudentCoursesSwingApp.*
 		</sonar.coverage.exclusions>
 	</properties>
 
@@ -70,6 +72,11 @@
 			<version>${mockito.version}</version>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<groupId>info.picocli</groupId>
+			<artifactId>picocli</artifactId>
+			<version>${picocli.version}</version>
+		</dependency>
 	</dependencies>
 	<build>
 		<pluginManagement>
@@ -78,6 +85,11 @@
 					<groupId>org.jacoco</groupId>
 					<artifactId>jacoco-maven-plugin</artifactId>
 					<version>${jacoco.version}</version>
+					<configuration>
+						<excludes>
+							<exclude>**/StudentCoursesSwingApp.*</exclude>
+						</excludes>
+					</configuration>
 					<executions>
 						<execution>
 							<goals>
@@ -128,7 +140,6 @@
 						<targetClasses>
 							<param>com.umair.app.student_courses.model.*</param>
 							<param>com.umair.app.student_courses.controller.*</param>
-
 						</targetClasses>
 						<targetTests>
 							<param>com.umair.app.student_courses.model.*</param>
@@ -157,6 +168,7 @@
 						<configuration>
 							<sources>
 								<source>src/it/java</source>
+								<source>src/e2e/java</source>
 							</sources>
 						</configuration>
 					</execution>
@@ -168,10 +180,26 @@
 				<version>${failsafe.version}</version>
 				<executions>
 					<execution>
+						<id>default-it</id>
 						<goals>
 							<goal>integration-test</goal>
 							<goal>verify</goal>
 						</goals>
+					</execution>
+					<execution>
+						<id>e2e-tests</id>
+						<goals>
+							<goal>integration-test</goal>
+							<goal>verify</goal>
+						</goals>
+						<configuration>
+							<excludes>
+								<exclude>**/*IT.java</exclude>
+							</excludes>
+							<includes>
+								<include>**/*E2E.java</include>
+							</includes>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>
