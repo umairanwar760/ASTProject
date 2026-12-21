@@ -33,10 +33,10 @@ public class Registration {
 	}
 
 	private boolean sameStudentAs(Registration other) {
-		return this.student.getId() == other.student.getId();
+		return this.student.getId().equals(other.student.getId());
 	}
 
 	private boolean sameCourseAs(Registration other) {
-		return this.course.getId() == other.course.getId();
+		return this.course.getId().equals(other.course.getId());
 	}
 }
