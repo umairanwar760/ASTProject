@@ -142,8 +142,8 @@ public class RegistrationRepositoryIT {
 
 		List<Registration> registrations = retrieveAllRegistrations();
 		assertThat(retrieveAllRegistrations()).hasSize(1);
-		assertThat(registrations.get(0).getStudent().getId()).isEqualTo(STUDENT_ID);
-		assertThat(registrations.get(0).getCourse().getId()).isEqualTo(COURSE_ID);
+		assertThat(registrations.get(0).getStudent().getStudentId()).isEqualTo(STUDENT_ID);
+		assertThat(registrations.get(0).getCourse().getCourseId()).isEqualTo(COURSE_ID);
 	}
 
 	@Test
@@ -160,8 +160,8 @@ public class RegistrationRepositoryIT {
 		List<Registration> registrationsForStudent = registrationRepository.findByStudentId(STUDENT_ID);
 
 		assertThat(registrationsForStudent).hasSize(1);
-		assertThat(registrationsForStudent.get(0).getStudent().getId()).isEqualTo(STUDENT_ID);
-		assertThat(registrationsForStudent.get(0).getCourse().getId()).isEqualTo(COURSE_ID);
+		assertThat(registrationsForStudent.get(0).getStudent().getStudentId()).isEqualTo(STUDENT_ID);
+		assertThat(registrationsForStudent.get(0).getCourse().getCourseId()).isEqualTo(COURSE_ID);
 	}
 
 	@Test
@@ -172,7 +172,7 @@ public class RegistrationRepositoryIT {
 		List<Registration> registrationsForStudent = registrationRepository.findByStudentId(STUDENT_ID);
 
 		assertThat(registrationsForStudent).hasSize(2);
-		assertThat(registrationsForStudent).extracting(r -> r.getStudent().getId(), r -> r.getCourse().getId())
+		assertThat(registrationsForStudent).extracting(r -> r.getStudent().getStudentId(), r -> r.getCourse().getCourseId())
 				.containsExactlyInAnyOrder(tuple(STUDENT_ID, COURSE_ID), tuple(STUDENT_ID, COURSE_ID_2));
 	}
 
@@ -184,7 +184,7 @@ public class RegistrationRepositoryIT {
 		List<Registration> registrationsForStudent = registrationRepository.findByStudentId(STUDENT_ID);
 
 		assertThat(registrationsForStudent).hasSize(1);
-		assertThat(registrationsForStudent.get(0).getStudent().getId()).isEqualTo(STUDENT_ID);
+		assertThat(registrationsForStudent.get(0).getStudent().getStudentId()).isEqualTo(STUDENT_ID);
 	}
 
 	private List<Registration> retrieveAllRegistrations() {
@@ -196,10 +196,10 @@ public class RegistrationRepositoryIT {
 	}
 
 	private void InsertInDB(Registration registration) {
-		registrationCollection.insertOne(session, new Document().append("studentId", registration.getStudent().getId())
-				.append("studentName", registration.getStudent().getName())
-				.append("courseId", registration.getCourse().getId())
-				.append("courseName", registration.getCourse().getName()));
+		registrationCollection.insertOne(session, new Document().append("studentId", registration.getStudent().getStudentId())
+				.append("studentName", registration.getStudent().getStudentName())
+				.append("courseId", registration.getCourse().getCourseId())
+				.append("courseName", registration.getCourse().getCourseName()));
 
 	}
 }

@@ -97,7 +97,7 @@ public class CourseRepositoryIT {
 		Course course = new Course(COURSE_ID, COURSE_NAME);
 		courseRepository.save(course);
 
-		assertThat(retrieveAllCourses()).extracting(Course::getId, Course::getName)
+		assertThat(retrieveAllCourses()).extracting(Course::getCourseId, Course::getCourseName)
 				.containsExactly(tuple(COURSE_ID, COURSE_NAME));
 	}
 
@@ -120,8 +120,8 @@ public class CourseRepositoryIT {
 		Course found = courseRepository.findById(COURSE_ID);
 
 		assertThat(found).isNotNull();
-		assertThat(found.getId()).isEqualTo(COURSE_ID);
-		assertThat(found.getName()).isEqualTo(COURSE_NAME);
+		assertThat(found.getCourseId()).isEqualTo(COURSE_ID);
+		assertThat(found.getCourseName()).isEqualTo(COURSE_NAME);
 	}
 
 	@Test
@@ -139,7 +139,7 @@ public class CourseRepositoryIT {
 	}
 
 	private void InsertInDB(Course course) {
-		courseCollection.insertOne(session,new Document().append("id", course.getId()).append("name", course.getName()));
+		courseCollection.insertOne(session,new Document().append("id", course.getCourseId()).append("name", course.getCourseName()));
 
 	}
 }

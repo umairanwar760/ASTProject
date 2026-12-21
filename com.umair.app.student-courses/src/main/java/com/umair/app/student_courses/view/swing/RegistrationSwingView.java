@@ -68,7 +68,7 @@ public class RegistrationSwingView extends JFrame implements RegistrationView {
 		listRegistrationModel.clear();
 		for (Registration registration : registrations) {
 			listRegistrationModel
-					.addElement(registration.getStudent().getName() + " - " + registration.getCourse().getName());
+					.addElement(registration.getStudent().getStudentName() + " - " + registration.getCourse().getCourseName());
 		}
 		clearStatus();
 	}

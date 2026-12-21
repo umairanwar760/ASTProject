@@ -32,10 +32,10 @@ public class MongoRegistrationRepository implements RegistrationRepository {
 
 	@Override
 	public void save(Registration registration) {
-		Document registrationDocument = new Document().append("studentId", registration.getStudent().getId())
-				.append("studentName", registration.getStudent().getName())
-				.append("courseId", registration.getCourse().getId())
-				.append("courseName", registration.getCourse().getName());
+		Document registrationDocument = new Document().append("studentId", registration.getStudent().getStudentId())
+				.append("studentName", registration.getStudent().getStudentName())
+				.append("courseId", registration.getCourse().getCourseId())
+				.append("courseName", registration.getCourse().getCourseName());
 		
 		registrationCollection.insertOne(session, registrationDocument);
 	}

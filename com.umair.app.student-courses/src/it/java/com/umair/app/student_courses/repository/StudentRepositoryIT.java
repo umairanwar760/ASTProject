@@ -95,7 +95,7 @@ public class StudentRepositoryIT {
 		Student student = new Student(STUDENT_ID, STUDENT_NAME);
 		studentRepository.save(student);
 
-		assertThat(retrieveAllStudents()).extracting(Student::getId, Student::getName)
+		assertThat(retrieveAllStudents()).extracting(Student::getStudentId, Student::getStudentName)
 				.containsExactly(tuple(STUDENT_ID, STUDENT_NAME));
 	}
 
@@ -118,8 +118,8 @@ public class StudentRepositoryIT {
 		Student found = studentRepository.findById(STUDENT_ID);
 
 		assertThat(found).isNotNull();
-		assertThat(found.getId()).isEqualTo(STUDENT_ID);
-		assertThat(found.getName()).isEqualTo(STUDENT_NAME);
+		assertThat(found.getStudentId()).isEqualTo(STUDENT_ID);
+		assertThat(found.getStudentName()).isEqualTo(STUDENT_NAME);
 	}
 
 	@Test
@@ -138,7 +138,7 @@ public class StudentRepositoryIT {
 
 	private void InsertInDB(Student student) {
 		studentCollection.insertOne(session,
-				new Document().append("id", student.getId()).append("name", student.getName()));
+				new Document().append("id", student.getStudentId()).append("name", student.getStudentName()));
 
 	}
 

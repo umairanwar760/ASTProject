@@ -5,22 +5,22 @@ public class Student {
 	private String id;
 	private String name;
 
-	public Student(String id, String name) {
-		if (id == null || id.isEmpty()) {
+	public Student(String StudentId, String StudentName) {
+		if (StudentId == null || StudentId.isEmpty()) {
 			throw new IllegalArgumentException("Student requires an Id");
 		}
-		if (name == null || name.isEmpty()) {
+		if (StudentName == null || StudentName.isEmpty()) {
 			throw new IllegalArgumentException("Student requires a name");
 		}
-		this.id = id;
-		this.name = name;
+		this.id = StudentId;
+		this.name = StudentName;
 	}
 
-	public String getId() {
+	public String getStudentId() {
 		return id;
 	}
 
-	public String getName() {
+	public String getStudentName() {
 		return name;
 	}
 

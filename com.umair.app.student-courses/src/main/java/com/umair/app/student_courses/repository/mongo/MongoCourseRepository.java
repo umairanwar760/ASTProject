@@ -30,7 +30,7 @@ public class MongoCourseRepository implements CourseRepository {
 
 	@Override
 	public void save(Course course) {
-		Document courseDocument = new Document().append("id", course.getId()).append("name", course.getName());
+		Document courseDocument = new Document().append("id", course.getCourseId()).append("name", course.getCourseName());
 		courseCollection.insertOne(session, courseDocument);
 	}
 

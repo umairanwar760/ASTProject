@@ -48,16 +48,16 @@ public class RegistrationTest {
 	public void testExposeStudentIdAndName() {
 		Student student = new Student(STUDENT_ID, STUDENT_NAME);
 
-		assertThat(student.getId()).isEqualTo(STUDENT_ID);
-		assertThat(student.getName()).isEqualTo(STUDENT_NAME);
+		assertThat(student.getStudentId()).isEqualTo(STUDENT_ID);
+		assertThat(student.getStudentName()).isEqualTo(STUDENT_NAME);
 	}
 
 	@Test
 	public void testExposeCourseIdAndName() {
 		Course course = new Course(COURSE_ID_1, COURSE_NAME_1);
 
-		assertThat(course.getId()).isEqualTo(COURSE_ID_1);
-		assertThat(course.getName()).isEqualTo(COURSE_NAME_1);
+		assertThat(course.getCourseId()).isEqualTo(COURSE_ID_1);
+		assertThat(course.getCourseName()).isEqualTo(COURSE_NAME_1);
 	}
 
 	@Test
